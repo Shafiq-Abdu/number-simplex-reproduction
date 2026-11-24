@@ -1,0 +1,5 @@
+Subject,Single LDA (Fixed bin),Single LDA (Optimized bin ),Population LDA (Fixed bin),Population LDA (optimized bin),Single Bayesian (100 ms bin),Population Bayesian (Fixed priors),Population Bayesian (Optimized priors))
+YFM,10.96,14.57,8.77,5.26,11.16,14.04,10.53
+YFS,11.16,13.45,13.64,14.77,11.28,10.98,10.98
+YFT,11.31,12.94,12.79,10.48,11.2,14.47,15.09
+Mean,11.143333333333333,13.653333333333334,11.733333333333334,10.17,11.213333333333333,13.163333333333334,12.199999999999998
