@@ -1,0 +1,20 @@
+Subject,Outer fold,Outer folds,Training presentations,Testing presentations,Training classes,Testing classes,Inner folds,Train-test trial overlap
+YFM,1,4,85,29,9,9,3,0
+YFM,2,4,85,29,9,9,3,0
+YFM,3,4,86,28,9,9,3,0
+YFM,4,4,86,28,9,9,3,0
+YFS,1,5,211,53,9,9,3,0
+YFS,2,5,212,52,9,9,3,0
+YFS,3,5,211,53,9,9,3,0
+YFS,4,5,212,52,9,9,3,0
+YFS,5,5,210,54,9,9,3,0
+YFT,1,5,382,95,9,9,3,0
+YFT,2,5,381,96,9,9,3,0
+YFT,3,5,382,95,9,9,3,0
+YFT,4,5,381,96,9,9,3,0
+YFT,5,5,382,95,9,9,3,0
+YGE,1,5,300,76,9,9,3,0
+YGE,2,5,301,75,9,9,3,0
+YGE,3,5,301,75,9,9,3,0
+YGE,4,5,301,75,9,9,3,0
+YGE,5,5,301,75,9,9,3,0

@@ -1,0 +1,5 @@
+Subject,Raw trials,Valid trials,Both 1–9,Both 0–9,Minimum operand,Maximum operand,Unique operand pairs,Addition trials,Subtraction trials,Unknown operation,Correct trials,Incorrect trials,Missing given answers,Answer mismatches
+YFM,100,100,36,42,0,16,85,56,44,0,90,10,1,0
+YFS,160,160,108,129,0,10,86,160,0,0,152,8,0,0
+YFT,300,300,187,231,0,10,112,154,146,0,280,20,0,0
+YGE,209,209,169,209,0,9,89,105,104,0,164,45,0,0

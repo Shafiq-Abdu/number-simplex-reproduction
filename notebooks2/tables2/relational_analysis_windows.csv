@@ -1,0 +1,5 @@
+Subject,Total trials,Valid control,Valid relational,Valid result,Operator last,Operator overlap,Identical windows,Valid all windows
+YFM,100,100,100,100,55,0,45,100
+YFS,160,160,160,160,0,0,160,160
+YFT,300,300,300,300,155,0,145,300
+YGE,209,209,209,209,0,0,209,209

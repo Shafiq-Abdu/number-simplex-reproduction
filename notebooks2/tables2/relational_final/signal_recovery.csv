@@ -1,0 +1,65 @@
+Subject,Family,Relationship,Region,Amplitude (residual SD),Injected units,Replicates,Mean gain,Marginal detection (%),MaxT detection (%)
+YFM,early_relations,Distance,MTL,0.0,32,40,-4.429762612919296,2.5,0.0
+YFM,early_relations,Distance,MTL,0.1,32,40,-4.216309526919482,10.0,0.0
+YFM,early_relations,Distance,MTL,0.25,32,40,-3.0537434987064094,77.5,7.5
+YFM,early_relations,Distance,MTL,0.5,32,40,0.8358022488574989,100.0,100.0
+YFM,early_answer,Arithmetic result,MTL,0.0,31,40,-1.2903960093665716,0.0,0.0
+YFM,early_answer,Arithmetic result,MTL,0.1,31,40,-0.9950799784138257,20.0,0.0
+YFM,early_answer,Arithmetic result,MTL,0.25,31,40,0.40456412120915086,95.0,37.5
+YFM,early_answer,Arithmetic result,MTL,0.5,31,40,4.805276546751651,100.0,100.0
+YFS,early_relations,Distance,MTL,0.0,23,40,-1.8095816908109292,10.0,0.0
+YFS,early_relations,Distance,Hippocampus,0.0,23,40,-1.8924300080145002,2.5,0.0
+YFS,early_relations,Distance,Amygdala,0.0,23,40,-1.709839770776258,7.5,0.0
+YFS,early_relations,Distance,MTL,0.1,23,40,-1.6187384242726843,12.5,0.0
+YFS,early_relations,Distance,Hippocampus,0.1,23,40,-1.5435675876612651,27.500000000000004,0.0
+YFS,early_relations,Distance,Amygdala,0.1,23,40,-1.709839770776258,7.5,0.0
+YFS,early_relations,Distance,MTL,0.25,23,40,-0.6883566702673296,80.0,10.0
+YFS,early_relations,Distance,Hippocampus,0.25,23,40,0.14198915310415103,100.0,70.0
+YFS,early_relations,Distance,Amygdala,0.25,23,40,-1.709839770776258,7.5,0.0
+YFS,early_relations,Distance,MTL,0.5,23,40,2.4513356865658333,100.0,100.0
+YFS,early_relations,Distance,Hippocampus,0.5,23,40,5.640212060771233,100.0,100.0
+YFS,early_relations,Distance,Amygdala,0.5,23,40,-1.709839770776258,7.5,0.0
+YFS,early_answer,Arithmetic result,MTL,0.0,23,40,-1.0842580749544464,2.5,0.0
+YFS,early_answer,Arithmetic result,Hippocampus,0.0,23,40,-1.1494163185268758,2.5,0.0
+YFS,early_answer,Arithmetic result,Amygdala,0.0,23,40,-1.0067398828719325,5.0,0.0
+YFS,early_answer,Arithmetic result,MTL,0.1,23,40,-0.8334861426170443,20.0,0.0
+YFS,early_answer,Arithmetic result,Hippocampus,0.1,23,40,-0.6910716236374616,27.500000000000004,0.0
+YFS,early_answer,Arithmetic result,Amygdala,0.1,23,40,-1.0067398828719325,5.0,0.0
+YFS,early_answer,Arithmetic result,MTL,0.25,23,40,0.3908031501449275,100.0,62.5
+YFS,early_answer,Arithmetic result,Hippocampus,0.25,23,40,1.5192349560143825,100.0,100.0
+YFS,early_answer,Arithmetic result,Amygdala,0.25,23,40,-1.0067398828719325,5.0,0.0
+YFS,early_answer,Arithmetic result,MTL,0.5,23,40,4.474122830420866,100.0,100.0
+YFS,early_answer,Arithmetic result,Hippocampus,0.5,23,40,8.575448978311865,100.0,100.0
+YFS,early_answer,Arithmetic result,Amygdala,0.5,23,40,-1.0067398828719325,5.0,0.0
+YFT,early_relations,Distance,MTL,0.0,22,40,-0.9184206432572406,7.5,0.0
+YFT,early_relations,Distance,MTL,0.1,22,40,-0.6501231059281123,40.0,2.5
+YFT,early_relations,Distance,MTL,0.25,22,40,0.7949968022571994,100.0,100.0
+YFT,early_relations,Distance,MTL,0.5,22,40,5.673705326092183,100.0,100.0
+YFT,early_answer,Arithmetic result,MTL,0.0,22,40,-0.7377276996094044,2.5,0.0
+YFT,early_answer,Arithmetic result,MTL,0.1,22,40,-0.4009837130574869,32.5,0.0
+YFT,early_answer,Arithmetic result,MTL,0.25,22,40,1.3634325117712296,100.0,100.0
+YFT,early_answer,Arithmetic result,MTL,0.5,22,40,7.192051229264388,100.0,100.0
+YGE,early_relations,Distance,MTL,0.0,22,40,-1.6397719843608374,5.0,0.0
+YGE,early_relations,Distance,Hippocampus,0.0,22,40,-1.5972894909437176,7.5,0.0
+YGE,early_relations,Distance,Amygdala,0.0,22,40,-1.7082850656062263,0.0,0.0
+YGE,early_relations,Distance,MTL,0.1,22,40,-1.4241238383560149,22.5,0.0
+YGE,early_relations,Distance,Hippocampus,0.1,22,40,-1.2468846280411943,20.0,0.0
+YGE,early_relations,Distance,Amygdala,0.1,22,40,-1.7082850656062263,0.0,0.0
+YGE,early_relations,Distance,MTL,0.25,22,40,-0.28125873498208465,100.0,42.5
+YGE,early_relations,Distance,Hippocampus,0.25,22,40,0.594737165117311,100.0,90.0
+YGE,early_relations,Distance,Amygdala,0.25,22,40,-1.7082850656062263,0.0,0.0
+YGE,early_relations,Distance,MTL,0.5,22,40,3.613270789594884,100.0,100.0
+YGE,early_relations,Distance,Hippocampus,0.5,22,40,6.678498277472558,100.0,100.0
+YGE,early_relations,Distance,Amygdala,0.5,22,40,-1.7082850656062263,0.0,0.0
+YGE,early_answer,Arithmetic result,MTL,0.0,22,40,-0.8262199549586736,5.0,0.0
+YGE,early_answer,Arithmetic result,Hippocampus,0.0,22,40,-0.7661545725795416,7.5,0.0
+YGE,early_answer,Arithmetic result,Amygdala,0.0,22,40,-0.9220908243000834,0.0,0.0
+YGE,early_answer,Arithmetic result,MTL,0.1,22,40,-0.6037706938212681,25.0,0.0
+YGE,early_answer,Arithmetic result,Hippocampus,0.1,22,40,-0.40503357870078016,47.5,0.0
+YGE,early_answer,Arithmetic result,Amygdala,0.1,22,40,-0.9220908243000834,0.0,0.0
+YGE,early_answer,Arithmetic result,MTL,0.25,22,40,0.593284406501033,100.0,95.0
+YGE,early_answer,Arithmetic result,Hippocampus,0.25,22,40,1.519390975451462,100.0,100.0
+YGE,early_answer,Arithmetic result,Amygdala,0.25,22,40,-0.9220908243000834,0.0,0.0
+YGE,early_answer,Arithmetic result,MTL,0.5,22,40,4.657969736812453,100.0,100.0
+YGE,early_answer,Arithmetic result,Hippocampus,0.5,22,40,7.828628596060673,100.0,100.0
+YGE,early_answer,Arithmetic result,Amygdala,0.5,22,40,-0.9220908243000834,0.0,0.0
