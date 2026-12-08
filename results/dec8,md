@@ -1,0 +1,3231 @@
+
+# Poisson Encoding Models and Neural Population Geometry
+
+**Project:** Numerical Representation and Simplex Geometry  
+**Notebook:** `poisson_encoding_geometry.ipynb`  
+**Status:** Initial encoding, decoding and geometry recovery analysis completed.
+
+---
+
+## 1. Research Objectives
+
+The objective is to understand the underlying neural representation of numbers and determine how the estimated population geometry is affected by neural sampling noise.
+
+| Research question | Approach |
+|---|---|
+| How do individual neurons encode numbers? | Poisson encoding models |
+| Is numerical tuning linear or nonlinear? | Comparison of tuning functions |
+| Can fitted encoding models predict unseen neural responses? | Nested cross-validation |
+| Can numerical stimuli be recovered from neural responses? | Poisson likelihood-based decoding |
+| What is the underlying population geometry? | Expected firing-rate geometry |
+| Can noise generate simplex-like geometry? | Poisson simulations |
+| How much of the estimated geometry comes from numerical signal? | Signal–noise decomposition |
+| Can geometric metrics distinguish different encoding mechanisms? | Geometry recovery analysis |
+
+The main objective is representation analysis, rather than maximizing decoding accuracy.
+
+---
+
+## 2. Dataset Summary
+
+### 2.1 Subjects
+
+| Subject | Presentations | Neurons | Original temporal features | Short temporal features |
+|---|---:|---:|---:|---:|
+| YFM | 114 | 129 | 1,161 | 645 |
+| YFS | 264 | 144 | 1,296 | 720 |
+| YFT | 477 | 91 | 819 | 455 |
+| YGE | 376 | 140 | 1,260 | 700 |
+| **Total** | **1,231** | **504** | **4,536** | **2,520** |
+
+The numerical stimuli are
+
+$$
+n\in\{1,2,3,4,5,6,7,8,9\}.
+$$
+
+The number of numerical classes is
+
+$$
+K=9.
+$$
+
+The maximum possible affine rank of the numerical population representation is
+
+$$
+K-1=8.
+$$
+
+### 2.2 Analysis Windows
+
+| Window | Start | End | Duration | Bin size | Number of bins |
+|---|---:|---:|---:|---:|---:|
+| Original | 50 ms | 950 ms | 900 ms | 100 ms | 9 |
+| Short | 50 ms | 550 ms | 500 ms | 100 ms | 5 |
+
+### 2.3 Neural Response Features
+
+Two feature representations were considered.
+
+| Representation | Feature matrix | Number of features |
+|---|---|---:|
+| Total spike count | $X\in\mathbb{R}^{N\times J}$ | $J$ |
+| Temporal spike count | $X\in\mathbb{R}^{N\times JB}$ | $JB$ |
+
+Here,
+
+- $N$ is the number of presentations.
+- $J$ is the number of neurons.
+- $B$ is the number of temporal bins.
+- $D$ is the total number of features.
+
+For the temporal representation,
+
+$$
+D=JB.
+$$
+
+Total spike counts are obtained by summing temporal spike counts:
+
+$$
+X_{ij}^{\mathrm{total}}
+=
+\sum_{b=1}^{B}X_{ijb}.
+$$
+
+---
+
+## 3. Mathematical Formulation of Poisson Encoding
+
+### 3.1 Poisson Observation Model
+
+Let $X_{ij}$ denote the observed spike count of feature $j$ during presentation $i$.
+
+Let $n_i$ denote the corresponding numerical stimulus.
+
+We assume
+
+$$
+X_{ij}\mid n_i
+\sim
+\operatorname{Poisson}(\mu_j(n_i)).
+$$
+
+The expected spike count is
+
+$$
+\mu_j(n)=\lambda_j(n)\Delta t,
+$$
+
+where
+
+- $\lambda_j(n)$ is the expected firing rate.
+- $\Delta t$ is the observation duration in seconds.
+- $\mu_j(n)$ is the expected number of spikes.
+
+The probability mass function is
+
+$$
+P(X_{ij}=x\mid n_i)
+=
+\frac{
+e^{-\mu_j(n_i)}
+\mu_j(n_i)^x
+}{
+x!
+}.
+$$
+
+Under the Poisson assumption,
+
+$$
+\mathbb{E}[X_{ij}\mid n_i]
+=
+\mu_j(n_i),
+$$
+
+and
+
+$$
+\operatorname{Var}(X_{ij}\mid n_i)
+=
+\mu_j(n_i).
+$$
+
+### 3.2 Observation Durations
+
+| Representation | $\Delta t$ |
+|---|---:|
+| Original total count | 0.9 s |
+| Short total count | 0.5 s |
+| Temporal count | 0.1 s |
+
+The fitted expected spike counts are converted to firing rates:
+
+$$
+\lambda_j(n)
+=
+\frac{\mu_j(n)}{\Delta t}.
+$$
+
+Therefore,
+
+$$
+\log\lambda_j(n)
+=
+\log\mu_j(n)-\log\Delta t.
+$$
+
+### 3.3 Conditional Independence
+
+The population likelihood assumes conditional independence between features:
+
+$$
+P(\mathbf{x}_i\mid n_i)
+=
+\prod_{j=1}^{D}
+P(x_{ij}\mid n_i).
+$$
+
+Hence,
+
+$$
+\log P(\mathbf{x}_i\mid n_i)
+=
+\sum_{j=1}^{D}
+\log P(x_{ij}\mid n_i).
+$$
+
+For temporal features, this also assumes conditional independence between temporal bins.
+
+---
+
+## 4. Numerical Tuning Functions
+
+### 4.1 Standardization of Numerical Stimuli
+
+We transform the numerical stimulus using
+
+$$
+z(n)=\frac{n-5}{4}.
+$$
+
+| Number | $z(n)$ | $z(n)^2$ |
+|---:|---:|---:|
+| 1 | -1.00 | 1.0000 |
+| 2 | -0.75 | 0.5625 |
+| 3 | -0.50 | 0.2500 |
+| 4 | -0.25 | 0.0625 |
+| 5 | 0.00 | 0.0000 |
+| 6 | 0.25 | 0.0625 |
+| 7 | 0.50 | 0.2500 |
+| 8 | 0.75 | 0.5625 |
+| 9 | 1.00 | 1.0000 |
+
+This is a standardized numerical variable, not the logarithm of the numerical stimulus.
+
+### 4.2 Summary of Encoding Models
+
+| Model | Log-rate tuning function | Constraint | Interpretation |
+|---|---|---|---|
+| M0: Constant | $a_j$ | None | No numerical tuning |
+| M1: Log-linear | $a_j+\beta_jz$ | None | Monotonic tuning |
+| M2: Log-quadratic | $a_j+\beta_jz+\gamma_jz^2$ | None | Nonlinear tuning |
+| M3: Gaussian | $a_j+\beta_jz+\gamma_jz^2$ | $\gamma_j\leq0$ | Gaussian-like tuning |
+| M4: Categorical | $a_j+b_{jn}$ | None | Independent numerical preferences |
+
+All models use a log link, ensuring positive predicted firing rates:
+
+$$
+\lambda_j(n)
+=
+\exp(f_j(n))
+>
+0.
+$$
+
+---
+
+### 4.3 M0 — Constant Encoding
+
+The expected firing rate does not depend on numerical stimulus.
+
+$$
+\log\lambda_j(n)=a_j.
+$$
+
+Therefore,
+
+$$
+\lambda_j(n)=e^{a_j}.
+$$
+
+The maximum likelihood estimate of the expected spike count is
+
+$$
+\widehat{\mu}_j
+=
+\frac{1}{N}
+\sum_{i=1}^{N}X_{ij}.
+$$
+
+The estimated firing rate is
+
+$$
+\widehat{\lambda}_j
+=
+\frac{1}{N\Delta t}
+\sum_{i=1}^{N}X_{ij}.
+$$
+
+For every numerical class,
+
+$$
+\lambda_j(1)
+=
+\lambda_j(2)
+=
+\cdots
+=
+\lambda_j(9).
+$$
+
+**Purpose:** Null model representing the absence of number-dependent mean firing rates.
+
+```mermaid
+xychart-beta
+    title "Constant tuning — illustrative"
+    x-axis "Number" [1,2,3,4,5,6,7,8,9]
+    y-axis "Firing rate" 0 --> 10
+    line [5,5,5,5,5,5,5,5,5]
+```
+
+---
+
+### 4.4 M1 — Log-linear Encoding
+
+$$
+\log\lambda_j(n)
+=
+a_j+\beta_jz(n).
+$$
+
+Equivalently,
+
+$$
+\lambda_j(n)
+=
+\exp(a_j+\beta_jz(n)).
+$$
+
+The derivative is
+
+$$
+\frac{d\lambda_j}{dz}
+=
+\beta_j\lambda_j(z).
+$$
+
+| Parameter | Interpretation |
+|---|---|
+| $a_j$ | Baseline log firing rate |
+| $\beta_j>0$ | Increasing numerical tuning |
+| $\beta_j<0$ | Decreasing numerical tuning |
+| $\beta_j=0$ | Constant tuning |
+
+The design matrix is
+
+$$
+A_{\mathrm{linear}}
+=
+\begin{bmatrix}
+z_1\\
+z_2\\
+\vdots\\
+z_9
+\end{bmatrix}
+\in\mathbb{R}^{9\times1}.
+$$
+
+```mermaid
+xychart-beta
+    title "Log-linear tuning — illustrative"
+    x-axis "Number" [1,2,3,4,5,6,7,8,9]
+    y-axis "Firing rate" 0 --> 10
+    line [1.10,1.42,1.82,2.34,3.00,3.85,4.95,6.35,8.15]
+    line [8.15,6.35,4.95,3.85,3.00,2.34,1.82,1.42,1.10]
+```
+
+Illustration generated from
+
+$$
+\lambda_{\pm}(z)=3e^{\pm z}.
+$$
+
+---
+
+### 4.5 M2 — Log-quadratic Encoding
+
+$$
+\log\lambda_j(n)
+=
+a_j+\beta_jz(n)+\gamma_jz(n)^2.
+$$
+
+Therefore,
+
+$$
+\lambda_j(n)
+=
+\exp(a_j+\beta_jz(n)+\gamma_jz(n)^2).
+$$
+
+The derivative is
+
+$$
+\frac{d\lambda_j}{dz}
+=
+\lambda_j(z)(\beta_j+2\gamma_jz).
+$$
+
+The stationary point is
+
+$$
+z_j^*
+=
+-\frac{\beta_j}{2\gamma_j},
+\qquad
+\gamma_j\neq0.
+$$
+
+| Parameter condition | Interpretation |
+|---|---|
+| $\gamma_j<0$ | Concave log tuning |
+| $\gamma_j>0$ | Convex log tuning |
+| $\gamma_j=0$ | Log-linear tuning |
+| $\beta_j=\gamma_j=0$ | Constant tuning |
+
+The design matrix is
+
+$$
+A_{\mathrm{quadratic}}
+=
+\begin{bmatrix}
+z_1 & z_1^2\\
+z_2 & z_2^2\\
+\vdots & \vdots\\
+z_9 & z_9^2
+\end{bmatrix}
+\in\mathbb{R}^{9\times2}.
+$$
+
+```mermaid
+xychart-beta
+    title "Log-quadratic tuning — illustrative"
+    x-axis "Number" [1,2,3,4,5,6,7,8,9]
+    y-axis "Firing rate" 0 --> 10
+    line [0.68,1.62,3.03,4.41,5.00,4.41,3.03,1.62,0.68]
+    line [5.44,3.51,2.57,2.13,2.00,2.13,2.57,3.51,5.44]
+```
+
+Illustrations generated from
+
+$$
+\lambda_1(z)=5e^{-2z^2},
+$$
+
+$$
+\lambda_2(z)=2e^{z^2}.
+$$
+
+---
+
+### 4.6 M3 — Gaussian Encoding
+
+The Gaussian model uses the same design matrix as the log-quadratic model, but restricts the quadratic coefficient.
+
+$$
+\log\lambda_j(n)
+=
+a_j+\beta_jz(n)+\gamma_jz(n)^2,
+$$
+
+subject to
+
+$$
+\gamma_j\leq0.
+$$
+
+For strictly negative curvature,
+
+$$
+\gamma_j<0,
+$$
+
+the tuning function can be rewritten as
+
+$$
+\lambda_j(z)
+=
+A_j
+\exp\left(
+-\frac{(z-m_j)^2}{2\sigma_j^2}
+\right),
+$$
+
+where
+
+$$
+m_j=-\frac{\beta_j}{2\gamma_j},
+$$
+
+$$
+\sigma_j^2=-\frac{1}{2\gamma_j},
+$$
+
+and
+
+$$
+A_j
+=
+\exp\left(
+a_j-\frac{\beta_j^2}{4\gamma_j}
+\right).
+$$
+
+The preferred number in the original stimulus coordinates is
+
+$$
+n_j^*=5+4m_j.
+$$
+
+The preferred number is not explicitly constrained to lie between 1 and 9.
+
+If the unconstrained fit has positive quadratic curvature, the implementation uses the boundary solution
+
+$$
+\gamma_j=0,
+$$
+
+by fitting the log-linear model.
+
+| Condition | Resulting tuning |
+|---|---|
+| $\gamma_j<0$ | Gaussian-shaped tuning |
+| $\gamma_j=0$ | Log-linear boundary solution |
+| $\beta_j=\gamma_j=0$ | Constant solution |
+
+```mermaid
+xychart-beta
+    title "Gaussian numerical tuning — illustrative"
+    x-axis "Number" [1,2,3,4,5,6,7,8,9]
+    y-axis "Firing rate" 0 --> 10
+    line [3.29,6.41,8.00,6.41,3.29,1.08,0.23,0.03,0.003]
+    line [0.003,0.03,0.23,1.08,3.29,6.41,8.00,6.41,3.29]
+```
+
+Illustrative tuning curves with different numerical preferences.
+
+---
+
+### 4.7 M4 — Categorical Encoding
+
+Each numerical stimulus has an independent coefficient.
+
+$$
+\log\lambda_j(n)
+=
+a_j+\sum_{k=1}^{9}
+b_{jk}\mathbb{1}(n=k).
+$$
+
+Equivalently,
+
+$$
+\log\lambda_j(n)=a_j+b_{jn}.
+$$
+
+Therefore,
+
+$$
+\lambda_j(n)=\exp(a_j+b_{jn}).
+$$
+
+The numerical design matrix is
+
+$$
+A_{\mathrm{categorical}}=I_9
+\in\mathbb{R}^{9\times9}.
+$$
+
+There is no imposed ordering, monotonicity or smoothness between numerical classes.
+
+The intercept and full one-hot coefficients have a redundant parameterization. Regularization controls this redundancy and shrinks class-specific differences.
+
+```mermaid
+xychart-beta
+    title "Categorical tuning — illustrative"
+    x-axis "Number" [1,2,3,4,5,6,7,8,9]
+    y-axis "Firing rate" 0 --> 10
+    bar [3,7,2,5,8,1,4,9,3]
+```
+
+**Purpose:** Flexible comparison model without assumptions about the shape of numerical tuning.
+
+---
+
+### 4.8 Numerical Design Matrix Summary
+
+| Model | Design matrix size | Numerical basis |
+|---|---|---|
+| Constant | Intercept only | $1$ |
+| Log-linear | $9\times1$ | $z$ |
+| Log-quadratic | $9\times2$ | $z,z^2$ |
+| Gaussian | $9\times2$ | $z,z^2$ with curvature constraint |
+| Categorical | $9\times9$ | One-hot class indicators |
+
+An intercept is included separately in the regression models.
+
+**Note:** The tuning curves above are mathematical illustrations of the tested model families. They are not fitted tuning curves from individual recorded neurons.
+
+---
+
+## 5. Poisson Parameter Estimation
+
+### 5.1 Sufficient Statistics
+
+For numerical class $k$, define the number of presentations as
+
+$$
+N_k
+=
+\sum_{i=1}^{N}\mathbb{1}(n_i=k).
+$$
+
+The total spike count for feature $j$ and class $k$ is
+
+$$
+S_{kj}
+=
+\sum_{i:n_i=k}X_{ij}.
+$$
+
+The empirical mean spike count is
+
+$$
+\overline{X}_{kj}
+=
+\frac{S_{kj}}{N_k}.
+$$
+
+The empirical firing rate is
+
+$$
+\widehat{\lambda}_{kj}
+=
+\frac{S_{kj}}{N_k\Delta t}.
+$$
+
+### 5.2 Poisson Log-likelihood
+
+For one feature,
+
+$$
+\ell_j(\theta_j)
+=
+\sum_{i=1}^{N}
+\left[
+X_{ij}\log\mu_j(n_i)
+-
+\mu_j(n_i)
+-
+\log(X_{ij}!)
+\right].
+$$
+
+Using sufficient statistics, the parameter-dependent part becomes
+
+$$
+\ell_j(\theta_j)
+=
+\sum_{k=1}^{9}
+\left[
+S_{kj}\log\mu_j(k)
+-
+N_k\mu_j(k)
+\right]
++C.
+$$
+
+Here, $C$ is independent of the encoding parameters.
+
+This allows the model to be fitted using nine class means with presentation counts as sample weights.
+
+### 5.3 Regularized Optimization
+
+Let
+
+$$
+\log\mu_j(k)
+=
+c_j+\mathbf{a}_k^\top\theta_j,
+$$
+
+where $\mathbf{a}_k$ is the numerical design vector.
+
+The regularized objective is
+
+$$
+\mathcal{L}_j(c_j,\theta_j)
+=
+\frac{1}{N}
+\sum_{k=1}^{9}
+N_k
+\left[
+\mu_j(k)
+-
+\overline{X}_{kj}\log\mu_j(k)
+\right]
++
+\frac{\alpha}{2}\|\theta_j\|_2^2.
+$$
+
+The fitted parameters satisfy
+
+$$
+(\widehat c_j,\widehat\theta_j)
+=
+\arg\min_{c_j,\theta_j}
+\mathcal{L}_j(c_j,\theta_j).
+$$
+
+The intercept is not penalized.
+
+The coefficient gradient is
+
+$$
+\nabla_{\theta_j}\mathcal{L}_j
+=
+\frac{1}{N}
+\sum_{k=1}^{9}
+N_k
+\left(
+\mu_j(k)-\overline{X}_{kj}
+\right)
+\mathbf{a}_k
++
+\alpha\theta_j.
+$$
+
+### 5.4 Regularization Candidates
+
+Initial candidates:
+
+$$
+\alpha\in
+\{0.001,0.01,0.1,1\}.
+$$
+
+Extended candidates:
+
+$$
+\alpha\in
+\{
+0.001,
+0.01,
+0.1,
+1,
+3,
+10,
+30,
+100,
+300,
+\infty
+\}.
+$$
+
+| Regularization | Interpretation |
+|---|---|
+| Small $\alpha$ | More flexible numerical tuning |
+| Large $\alpha$ | Stronger shrinkage |
+| $\alpha=\infty$ | Constant model |
+
+In the implementation, infinite regularization explicitly returns the constant model.
+
+### 5.5 Silent Features
+
+For features with zero spikes in the training data, the minimum firing rate is
+
+$$
+\lambda_{\min}=10^{-10}.
+$$
+
+The expected spike count becomes
+
+$$
+\mu_{\min}
+=
+\lambda_{\min}\Delta t.
+$$
+
+This avoids undefined logarithms and zero-rate likelihood calculations.
+
+---
+
+## 6. Cross-validation Methodology
+
+Nested cross-validation was used to evaluate generalization performance and select regularization parameters.
+
+| Component | Method |
+|---|---|
+| Outer cross-validation | Stratified group cross-validation |
+| Maximum outer folds | 5 |
+| Inner cross-validation | Regularization selection |
+| Random seed | 42 |
+| Grouping | Original trial identity |
+| Stratification | Numerical stimulus |
+| Evaluation | Held-out presentations |
+| Train-test trial overlap | Excluded |
+
+The actual number of folds can be smaller than five when required by the dataset.
+
+```mermaid
+flowchart TD
+    A[Neural spike counts] --> B[Grouped outer CV]
+    B --> C[Outer training data]
+    B --> D[Outer testing data]
+    C --> E[Inner cross-validation]
+    E --> F[Select regularization alpha]
+    F --> G[Refit encoding model]
+    G --> H[Predict held-out responses]
+    D --> H
+    H --> I[Encoding evaluation]
+    H --> J[Poisson decoding]
+```
+
+The outer testing data are not used for regularization selection.
+
+For the separate full-data geometry analysis, regularization is selected using cross-validation and the model is subsequently fitted to the full dataset.
+
+The full-data geometry estimates are descriptive fitted quantities, not independent held-out geometry estimates.
+
+---
+
+## 7. Encoding Evaluation Metrics
+
+### 7.1 Held-out Log-likelihood
+
+The held-out population log-likelihood is
+
+$$
+\ell_{\mathrm{test}}
+=
+\sum_{i\in\mathrm{test}}
+\sum_{j=1}^{D}
+\left[
+X_{ij}\log\widehat{\mu}_j(n_i)
+-
+\widehat{\mu}_j(n_i)
+-
+\log(X_{ij}!)
+\right].
+$$
+
+The improvement over the constant model is
+
+$$
+\Delta\ell
+=
+\ell_{\mathrm{model}}
+-
+\ell_{\mathrm{constant}}.
+$$
+
+| Condition | Interpretation |
+|---|---|
+| $\Delta\ell>0$ | Better than constant |
+| $\Delta\ell=0$ | Equivalent likelihood |
+| $\Delta\ell<0$ | Worse than constant |
+
+### 7.2 Poisson Deviance
+
+$$
+D_{\mathrm{Poisson}}
+=
+2\sum_{i,j}
+\left[
+X_{ij}
+\log
+\left(
+\frac{X_{ij}}{\widehat{\mu}_{ij}}
+\right)
+-
+(X_{ij}-\widehat{\mu}_{ij})
+\right].
+$$
+
+We use the convention
+
+$$
+0\log0=0.
+$$
+
+Explained deviance relative to the constant model is
+
+$$
+D_{\mathrm{explained}}
+=
+1-
+\frac{
+D_{\mathrm{model}}
+}{
+D_{\mathrm{constant}}
+}.
+$$
+
+As a percentage,
+
+$$
+D_{\mathrm{explained}}(\%)
+=
+100
+\left(
+1-
+\frac{
+D_{\mathrm{model}}
+}{
+D_{\mathrm{constant}}
+}
+\right).
+$$
+
+### 7.3 Bits per Spike
+
+$$
+\mathrm{BPS}
+=
+\frac{
+\ell_{\mathrm{model}}
+-
+\ell_{\mathrm{constant}}
+}{
+\log(2)\sum_{i,j}X_{ij}
+}.
+$$
+
+Positive bits per spike indicate a likelihood improvement over the constant model.
+
+---
+
+## 8. Encoding Results
+
+### 8.1 Initial Encoding Analysis
+
+The first analysis used total spike counts and relatively small regularization parameters.
+
+| Observation | Interpretation |
+|---|---|
+| Weak held-out likelihood improvement | Limited predictive evidence for numerical tuning |
+| Flexible models frequently underperform | Possible overfitting |
+| Categorical model does not consistently improve performance | Additional parameters are not reliably supported |
+| Constant model performs competitively | Weak estimated numerical signal |
+
+The initial encoding analysis did not establish a preferred numerical tuning family.
+
+### 8.2 Extended Regularization
+
+The regularization range was extended to include stronger shrinkage and the constant solution.
+
+| Result | Total count | Temporal |
+|---|---:|---:|
+| Constant model selections | 45.4% | 35.5% |
+| Maximum explained deviance | 0.0186% | 0.0162% |
+| Maximum bits per spike | 0.000080 | 0.000311 |
+| Maximum decoding accuracy | 13.74% | 20.18% |
+
+The total-count analysis selected infinite regularization in 69 of 152 nonconstant model-fold configurations.
+
+```mermaid
+xychart-beta
+    title "Selection of constant solutions"
+    x-axis ["Total count","Temporal"]
+    y-axis "Percentage" 0 --> 50
+    bar [45.4,35.5]
+```
+
+```mermaid
+xychart-beta
+    title "Maximum explained deviance"
+    x-axis ["Total count","Temporal"]
+    y-axis "Explained deviance (%)" 0 --> 0.025
+    bar [0.0186,0.0162]
+```
+
+### 8.3 Temporal Encoding
+
+Temporal spike counts were introduced to retain information that may be lost by summing over the complete response window.
+
+The temporal representation increases the feature dimension from
+
+$$
+D=J
+$$
+
+to
+
+$$
+D=JB.
+$$
+
+Vectorized Poisson fitting was implemented and compared against the original feature-wise fitting procedure.
+
+| Validation | Result |
+|---|---|
+| Feature-wise Poisson fitting | Implemented |
+| Vectorized Poisson fitting | Implemented |
+| Numerical agreement | Relative error below $2.2\times10^{-7}$ in validation tests |
+| Temporal encoding improvement | Limited |
+| Temporal decoding improvement | Subject dependent |
+
+### 8.4 Encoding Conclusions
+
+- Strong regularization is frequently required.
+- Numerical tuning models do not consistently outperform the constant model.
+- No single tuning family is supported across all four subjects.
+- Temporal features produce limited encoding improvement.
+- Poor predictive performance does not establish the absence of numerical tuning.
+- Further optimization of these same encoding models is currently a lower priority than geometry recovery.
+
+---
+
+## 9. Poisson Decoding
+
+### 9.1 Bayesian Formulation
+
+The encoding model defines
+
+$$
+P(\mathbf{x}\mid n).
+$$
+
+Bayes' theorem gives
+
+$$
+P(n\mid\mathbf{x})
+=
+\frac{
+P(\mathbf{x}\mid n)P(n)
+}{
+\sum_{k=1}^{9}
+P(\mathbf{x}\mid k)P(k)
+}.
+$$
+
+Assuming conditional independence,
+
+$$
+P(\mathbf{x}\mid n)
+=
+\prod_{j=1}^{D}
+\operatorname{Poisson}
+(x_j;\mu_j(n)).
+$$
+
+The log-posterior score is
+
+$$
+s(n)
+=
+\log P(n)
++
+\sum_{j=1}^{D}
+\left[
+x_j\log\mu_j(n)
+-
+\mu_j(n)
+\right].
+$$
+
+The term
+
+$$
+-\sum_j\log(x_j!)
+$$
+
+is omitted because it is identical for all numerical classes.
+
+The decoded numerical stimulus is
+
+$$
+\widehat n
+=
+\arg\max_n s(n).
+$$
+
+Under a uniform class prior,
+
+$$
+P(n)=\frac{1}{9}.
+$$
+
+Therefore, uniform random guessing gives
+
+$$
+\mathrm{Accuracy}_{\mathrm{chance}}
+=
+\frac{1}{9}
+=
+11.11\%.
+$$
+
+### 9.2 Evaluation Metrics
+
+Classification accuracy:
+
+$$
+\mathrm{Accuracy}
+=
+\frac{1}{N}
+\sum_{i=1}^{N}
+\mathbb{1}(\widehat n_i=n_i).
+$$
+
+Balanced accuracy:
+
+$$
+\mathrm{BalancedAccuracy}
+=
+\frac{1}{9}
+\sum_{k=1}^{9}
+\frac{
+\sum_{i:n_i=k}
+\mathbb{1}(\widehat n_i=k)
+}{
+N_k
+}.
+$$
+
+Balanced accuracy accounts for unequal numerical class frequencies.
+
+### 9.3 Best Temporal Decoding Results
+
+| Subject | Original window | Short window | Uniform chance |
+|---|---:|---:|---:|
+| YFM | 16.86% | 20.18% | 11.11% |
+| YFS | 15.53% | 10.86% | 11.11% |
+| YFT | 11.97% | 12.28% | 11.11% |
+| YGE | 12.41% | 13.74% | 11.11% |
+
+```mermaid
+xychart-beta
+    title "Best temporal decoding accuracy by subject"
+    x-axis ["YFM","YFS","YFT","YGE"]
+    y-axis "Accuracy (%)" 0 --> 25
+    bar [16.86,15.53,11.97,12.41]
+    bar [20.18,10.86,12.28,13.74]
+    line [11.11,11.11,11.11,11.11]
+```
+
+Series order:
+
+1. Original-window decoding accuracy.
+2. Short-window decoding accuracy.
+3. Uniform chance level.
+
+### 9.4 Best Individual Decoding Result
+
+| Metric | Result |
+|---|---|
+| Subject | YFM |
+| Window | Short |
+| Representation | Temporal |
+| Model | Log-quadratic |
+| Accuracy | 20.18% |
+| Balanced accuracy | 19.74% |
+| Explained deviance | 0.0119% |
+| Uniform chance | 11.11% |
+
+```mermaid
+xychart-beta
+    title "Best decoding result — YFM"
+    x-axis ["Chance","Accuracy","Balanced accuracy"]
+    y-axis "Percentage" 0 --> 25
+    bar [11.11,20.18,19.74]
+```
+
+### 9.5 Decoding Conclusions
+
+- Temporal features improve decoding for some subjects.
+- The largest improvement is observed for YFM.
+- Shortening the observation window does not consistently improve decoding.
+- Weak explained deviance can coexist with some numerical discrimination.
+- Statistical significance of the decoding improvement has not been established.
+- The reported maxima are exploratory selections across tested models.
+- Decoding accuracy does not directly identify the underlying representation geometry.
+
+---
+
+## 10. Expected Neural Population Geometry
+
+Instead of analyzing only observed spike-count centroids, we constructed the expected population representation directly from the fitted encoding functions.
+
+### 10.1 Expected Rate Matrix
+
+For number $n$, define the population firing-rate vector
+
+$$
+\boldsymbol{\lambda}(n)
+=
+\begin{bmatrix}
+\lambda_1(n)\\
+\lambda_2(n)\\
+\vdots\\
+\lambda_D(n)
+\end{bmatrix}
+\in\mathbb{R}^{D}.
+$$
+
+The expected population matrix is
+
+$$
+\Lambda
+=
+\begin{bmatrix}
+\boldsymbol{\lambda}(1)^\top\\
+\boldsymbol{\lambda}(2)^\top\\
+\vdots\\
+\boldsymbol{\lambda}(9)^\top
+\end{bmatrix}
+\in\mathbb{R}^{9\times D}.
+$$
+
+### 10.2 Log-rate Matrix
+
+We also consider
+
+$$
+L=\log\Lambda,
+$$
+
+where the logarithm is applied element-wise.
+
+$$
+L_{kj}
+=
+\log\lambda_j(k).
+$$
+
+The rate-space and log-rate-space geometries are not necessarily equivalent because the exponential transformation is nonlinear.
+
+### 10.3 Centering
+
+Define the centering matrix
+
+$$
+H
+=
+I_K-
+\frac{1}{K}
+\mathbf{1}\mathbf{1}^\top.
+$$
+
+The centered population representation is
+
+$$
+Z=H\Lambda.
+$$
+
+For log-rate geometry,
+
+$$
+Z_{\log}=HL.
+$$
+
+### 10.4 Constant Model Geometry
+
+For the constant model,
+
+$$
+\boldsymbol{\lambda}(1)
+=
+\cdots
+=
+\boldsymbol{\lambda}(9).
+$$
+
+Therefore,
+
+$$
+Z=0,
+$$
+
+and
+
+$$
+\operatorname{rank}(Z)=0.
+$$
+
+There is no number-dependent population geometry.
+
+### 10.5 Log-linear Model Geometry
+
+Let
+
+$$
+\mathbf{a}
+=
+(a_1,\ldots,a_D)^\top,
+$$
+
+and
+
+$$
+\boldsymbol{\beta}
+=
+(\beta_1,\ldots,\beta_D)^\top.
+$$
+
+Then
+
+$$
+\log\boldsymbol{\lambda}(n)
+=
+\mathbf{a}
++
+z(n)\boldsymbol{\beta}.
+$$
+
+The log-rate matrix satisfies
+
+$$
+L
+=
+\mathbf{1}\mathbf{a}^\top
++
+\mathbf{z}\boldsymbol{\beta}^\top.
+$$
+
+After centering,
+
+$$
+HL
+=
+H\mathbf{z}\boldsymbol{\beta}^\top.
+$$
+
+Therefore,
+
+$$
+\operatorname{rank}(HL)\leq1.
+$$
+
+The expected log-rate representation is a line or a single point.
+
+However,
+
+$$
+\boldsymbol{\lambda}(n)
+=
+\exp
+\left(
+\mathbf{a}
++
+z(n)\boldsymbol{\beta}
+\right)
+$$
+
+is generally a nonlinear curve in firing-rate space.
+
+Its affine rank can exceed one even though it is parameterized by a single numerical variable.
+
+### 10.6 Log-quadratic and Gaussian Geometry
+
+The log-rate representation satisfies
+
+$$
+\log\boldsymbol{\lambda}(n)
+=
+\mathbf{a}
++
+z(n)\boldsymbol{\beta}
++
+z(n)^2\boldsymbol{\gamma}.
+$$
+
+Therefore,
+
+$$
+L
+=
+\mathbf{1}\mathbf{a}^\top
++
+\mathbf{z}\boldsymbol{\beta}^\top
++
+\mathbf{z}^{\odot2}
+\boldsymbol{\gamma}^\top.
+$$
+
+After centering,
+
+$$
+HL
+=
+H\mathbf{z}\boldsymbol{\beta}^\top
++
+H\mathbf{z}^{\odot2}
+\boldsymbol{\gamma}^\top.
+$$
+
+Hence,
+
+$$
+\operatorname{rank}(HL)\leq2.
+$$
+
+The log-rate representation lies in at most a two-dimensional affine subspace.
+
+The firing-rate representation is a nonlinear transformation of this geometry and can have higher affine rank.
+
+### 10.7 Categorical Model Geometry
+
+The categorical model does not impose an explicit low-dimensional numerical basis.
+
+Therefore,
+
+$$
+\operatorname{rank}(HL)
+\leq
+\min(K-1,D).
+$$
+
+For nine numerical classes,
+
+$$
+\operatorname{rank}(HL)\leq8.
+$$
+
+### 10.8 Summary of Theoretical Geometry
+
+| Model | Maximum log-rate affine rank | Underlying numerical organization |
+|---|---:|---|
+| Constant | 0 | Identical points |
+| Log-linear | 1 | Line |
+| Log-quadratic | 2 | Quadratic curve |
+| Gaussian | 2 | Constrained quadratic curve |
+| Categorical | 8 | Unconstrained class geometry |
+
+The rank bounds above apply to log-rate space. They are not general affine-rank bounds for firing-rate space.
+
+```mermaid
+xychart-beta
+    title "Maximum theoretical log-rate affine rank"
+    x-axis ["Constant","Linear","Quadratic","Gaussian","Categorical"]
+    y-axis "Affine rank" 0 --> 8
+    bar [0,1,2,2,8]
+```
+
+---
+
+## 11. Population Geometry Metrics
+
+Let the centered population matrix have the singular value decomposition
+
+$$
+Z=U\Sigma V^\top,
+$$
+
+where
+
+$$
+\Sigma
+=
+\operatorname{diag}
+(\sigma_1,\ldots,\sigma_r).
+$$
+
+Define normalized variance weights
+
+$$
+p_i
+=
+\frac{\sigma_i^2}
+{\sum_{j=1}^{r}\sigma_j^2}.
+$$
+
+### 11.1 Affine Rank
+
+$$
+r_{\mathrm{affine}}
+=
+\operatorname{rank}(Z).
+$$
+
+Numerical singular values below the floating-point tolerance are excluded.
+
+### 11.2 Practical Rank
+
+$$
+r_{\mathrm{practical}}
+=
+\sum_i
+\mathbb{1}
+\left(
+\sigma_i\geq0.01\sigma_1
+\right).
+$$
+
+The practical rank threshold is 1% of the largest singular value.
+
+### 11.3 Effective Rank
+
+Entropy-based effective rank is
+
+$$
+r_{\mathrm{eff}}
+=
+\exp
+\left(
+-\sum_i p_i\log p_i
+\right).
+$$
+
+For a constant representation, effective rank is explicitly set to zero.
+
+### 11.4 Participation Ratio
+
+$$
+r_{\mathrm{PR}}
+=
+\frac{
+(\sum_i\sigma_i^2)^2
+}{
+\sum_i\sigma_i^4
+}.
+$$
+
+Equivalently,
+
+$$
+r_{\mathrm{PR}}
+=
+\frac{1}{\sum_i p_i^2}.
+$$
+
+### 11.5 First Principal Component Variance
+
+$$
+\mathrm{PC1Variance}
+=
+100p_1.
+$$
+
+### 11.6 Pairwise Euclidean Distance
+
+$$
+d_{kl}
+=
+\|
+\boldsymbol{\lambda}(k)
+-
+\boldsymbol{\lambda}(l)
+\|_2.
+$$
+
+The number of distinct pairwise distances is
+
+$$
+\binom{9}{2}=36.
+$$
+
+### 11.7 Mean Pairwise Distance
+
+$$
+\overline d
+=
+\frac{1}{36}
+\sum_{k<l}d_{kl}.
+$$
+
+### 11.8 Normalized Distance
+
+$$
+d_{\mathrm{norm}}
+=
+\frac{\overline d}{\sqrt D}.
+$$
+
+Normalization accounts for the number of neural features, but does not remove sampling-noise bias.
+
+### 11.9 Distance Coefficient of Variation
+
+$$
+\mathrm{CV}_{d}
+=
+\frac{
+\operatorname{SD}(d_{kl})
+}{
+\operatorname{Mean}(d_{kl})
+}.
+$$
+
+Small values indicate approximately equal pairwise distances.
+
+For an ideal regular simplex,
+
+$$
+\mathrm{CV}_{d}=0.
+$$
+
+### 11.10 Mean Transition Angle
+
+Define consecutive numerical transitions:
+
+$$
+\mathbf{v}_k
+=
+\boldsymbol{\lambda}(k+1)
+-
+\boldsymbol{\lambda}(k).
+$$
+
+The angle between consecutive transitions is
+
+$$
+\theta_k
+=
+\cos^{-1}
+\left(
+\frac{
+\mathbf{v}_k^\top\mathbf{v}_{k+1}
+}{
+\|\mathbf{v}_k\|
+\|\mathbf{v}_{k+1}\|
+}
+\right).
+$$
+
+The mean transition angle is
+
+$$
+\overline\theta
+=
+\frac{1}{7}
+\sum_{k=1}^{7}\theta_k,
+$$
+
+when all transitions are nonzero.
+
+Zero-length transitions are excluded.
+
+### 11.11 Metric Summary
+
+| Metric | Measures | Ideal regular 8-simplex |
+|---|---|---:|
+| Affine rank | Number of independent affine directions | 8 |
+| Practical rank | Numerically substantial dimensions | 8 |
+| Effective rank | Distribution of population variance | 8 |
+| Participation ratio | Effective variance dimensionality | 8 |
+| PC1 variance | Dominance of first component | 12.5% |
+| Normalized distance | Representation separation | Scale dependent |
+| Distance CV | Equality of pairwise distances | 0 |
+| Mean transition angle | Consecutive numerical directions | 120 degrees |
+
+A high affine rank alone does not establish that the representation is a regular simplex.
+
+---
+
+## 12. Expected Geometry Results
+
+### 12.1 Example: YFM Short-window Temporal Representation
+
+The following results are obtained from the expected firing-rate matrices.
+
+| Model | Effective rank | Normalized distance | Distance CV | Mean transition angle |
+|---|---:|---:|---:|---:|
+| Constant | 0.000 | 0.000 | Undefined | Undefined |
+| Log-linear | 1.003 | 0.125 | 0.591 | 0.86 degrees |
+| Log-quadratic | 1.458 | 0.137 | 0.535 | 14.19 degrees |
+| Gaussian | 1.316 | 0.132 | 0.553 | 12.11 degrees |
+| Categorical | 6.859 | 0.046 | 0.152 | 118.07 degrees |
+| Empirical | 7.133 | 2.217 | -- | 118.26 degrees |
+
+```mermaid
+xychart-beta
+    title "Expected effective rank — YFM short temporal"
+    x-axis ["Constant","Linear","Quadratic","Gaussian","Categorical","Empirical"]
+    y-axis "Effective rank" 0 --> 8
+    bar [0,1.003,1.458,1.316,6.859,7.133]
+```
+
+```mermaid
+xychart-beta
+    title "Expected transition angles — YFM"
+    x-axis ["Linear","Quadratic","Gaussian","Categorical","Empirical"]
+    y-axis "Angle (degrees)" 0 --> 140
+    bar [0.86,14.19,12.11,118.07,118.26]
+```
+
+The constant model is excluded from the angle figure because its transition angles are undefined.
+
+### 12.2 Expected Effective Rank Across Subjects
+
+Short-window temporal firing-rate geometry:
+
+| Model | YFM | YFS | YFT | YGE |
+|---|---:|---:|---:|---:|
+| Constant | 0.000 | 0.000 | 0.000 | 0.000 |
+| Log-linear | 1.003 | 1.000 | 1.000 | 1.000 |
+| Log-quadratic | 1.458 | 0.000 | 1.349 | 1.431 |
+| Gaussian | 1.316 | 1.153 | 1.280 | 1.108 |
+| Categorical | 6.859 | 0.000 | 6.745 | 0.000 |
+| Empirical | 7.133 | 7.737 | 7.608 | 7.701 |
+
+Zero effective rank for a nominally nonconstant model indicates that the selected regularization reduced the fitted model to a constant solution.
+
+### 12.3 Conclusions from Expected Geometry
+
+- Constant models produce zero-dimensional expected representations.
+- Log-linear models produce effectively one-dimensional firing-rate geometry.
+- Log-quadratic and Gaussian models produce predominantly low-dimensional fitted geometry.
+- Categorical models can produce high-dimensional expected representations.
+- High-dimensional categorical geometry can have very small absolute separation.
+- The expected geometry of the structured models is substantially different from the empirical geometry.
+
+**Important distinction:** Dimensionality measures the distribution of variance, not the absolute magnitude of numerical signal.
+
+A representation can have high effective rank while having very small distances between its points.
+
+---
+
+## 13. Poisson Geometry Recovery Experiment
+
+### 13.1 Objective
+
+Determine whether different underlying numerical encoding mechanisms produce distinguishable empirical geometries after Poisson sampling.
+
+### 13.2 Simulation Pipeline
+
+```mermaid
+flowchart TD
+    A[Fitted numerical encoding model] --> B[Expected firing-rate matrix]
+    B --> C[Noise-free population geometry]
+    B --> D[Convert rates to expected spike counts]
+    D --> E[Independent Poisson sampling]
+    E --> F[Estimate numerical class centroids]
+    F --> G[Simulated population geometry]
+    H[Observed neural data] --> I[Empirical class centroids]
+    I --> J[Empirical geometry]
+    C --> K[Compare geometries]
+    G --> K
+    J --> K
+```
+
+### 13.3 Generative Model
+
+For model $m$, let
+
+$$
+\Lambda^{(m)}
+\in
+\mathbb{R}^{9\times D}
+$$
+
+denote the fitted expected firing-rate matrix.
+
+For presentation $i$ of numerical class $k$,
+
+$$
+X_{ij}^{\mathrm{sim}}
+\mid n_i=k
+\sim
+\operatorname{Poisson}
+\left(
+\lambda_{kj}^{(m)}\Delta t
+\right).
+$$
+
+The simulated firing-rate centroid is
+
+$$
+\widehat{\lambda}_{kj}^{\mathrm{sim}}
+=
+\frac{1}{N_k\Delta t}
+\sum_{i:n_i=k}
+X_{ij}^{\mathrm{sim}}.
+$$
+
+The expected centroid satisfies
+
+$$
+\mathbb{E}
+\left[
+\widehat{\lambda}_{kj}^{\mathrm{sim}}
+\right]
+=
+\lambda_{kj}^{(m)}.
+$$
+
+Its variance is
+
+$$
+\operatorname{Var}
+\left(
+\widehat{\lambda}_{kj}^{\mathrm{sim}}
+\right)
+=
+\frac{
+\lambda_{kj}^{(m)}
+}{
+N_k\Delta t
+}.
+$$
+
+### 13.4 Retained and Randomized Quantities
+
+| Quantity | Treatment |
+|---|---|
+| Number of neurons | Retained |
+| Number of features | Retained |
+| Numerical class labels | Retained |
+| Number of presentations per class | Retained |
+| Observation duration | Retained |
+| Temporal binning | Retained |
+| Fitted expected firing rates | Retained |
+| Encoding model family | Retained |
+| Individual observed spike counts | Replaced by Poisson draws |
+| Empirical noise correlations | Not retained |
+| Empirical overdispersion | Not retained |
+| Unmodeled temporal dependencies | Not retained |
+
+### 13.5 Simulation Settings
+
+| Parameter | Value |
+|---|---:|
+| Subjects | 4 |
+| Windows | 2 |
+| Feature representations | 2 |
+| Encoding models | 5 |
+| Expected configurations | 80 |
+| Observed configurations | 16 |
+| Simulations per configuration | 200 |
+| Total simulated configurations | 16,000 |
+| Simulation random seed | 2027 |
+
+The number of expected configurations is
+
+$$
+4\times2\times2\times5=80.
+$$
+
+The total number of simulated configurations is
+
+$$
+80\times200=16,000.
+$$
+
+### 13.6 Simulation Comparison
+
+For each geometric metric $g$, we compare
+
+$$
+g(\Lambda_{\mathrm{expected}}),
+$$
+
+$$
+g(\widehat\Lambda_{\mathrm{simulated}}),
+$$
+
+and
+
+$$
+g(\widehat\Lambda_{\mathrm{observed}}).
+$$
+
+The simulated metric distribution is summarized using its mean, standard deviation and simulation interval.
+
+The empirical value is compared against this interval.
+
+These are model-based simulation comparisons, not independently calibrated hypothesis tests.
+
+---
+
+## 14. Poisson Geometry Recovery Results
+
+### 14.1 Effective Rank Before and After Sampling
+
+YFM, short-window temporal representation:
+
+| Model | Expected effective rank | Simulated mean effective rank | Empirical effective rank |
+|---|---:|---:|---:|
+| Constant | 0.000 | 6.944 | 7.133 |
+| Log-linear | 1.003 | 6.961 | 7.133 |
+| Log-quadratic | 1.458 | 6.941 | 7.133 |
+| Gaussian | 1.316 | 6.962 | 7.133 |
+| Categorical | 6.859 | 6.942 | 7.133 |
+
+```mermaid
+xychart-beta
+    title "Effective rank before and after Poisson sampling"
+    x-axis ["Constant","Linear","Quadratic","Gaussian","Categorical"]
+    y-axis "Effective rank" 0 --> 8
+    bar [0,1.003,1.458,1.316,6.859]
+    bar [6.944,6.961,6.941,6.962,6.942]
+    line [7.133,7.133,7.133,7.133,7.133]
+```
+
+Series order:
+
+1. Expected firing-rate geometry.
+2. Geometry after Poisson sampling.
+3. Empirical geometry.
+
+The differences between the expected representations become substantially smaller after Poisson sampling.
+
+### 14.2 Transition Angles Before and After Sampling
+
+YFM, short-window temporal representation:
+
+| Model | Expected angle | Simulated mean angle |
+|---|---:|---:|
+| Constant | Undefined | 119.57 degrees |
+| Log-linear | 0.86 degrees | 119.43 degrees |
+| Log-quadratic | 14.19 degrees | 119.53 degrees |
+| Gaussian | 12.11 degrees | 119.48 degrees |
+| Categorical | 118.07 degrees | 119.55 degrees |
+| Empirical | 118.26 degrees | -- |
+
+```mermaid
+xychart-beta
+    title "Transition angles after Poisson sampling"
+    x-axis ["Constant","Linear","Quadratic","Gaussian","Categorical"]
+    y-axis "Angle (degrees)" 0 --> 140
+    bar [119.57,119.43,119.53,119.48,119.55]
+    line [118.26,118.26,118.26,118.26,118.26]
+```
+
+The expected transition angles differ substantially across model families.
+
+After sampling, all model families produce angles close to 120 degrees.
+
+### 14.3 Constant Model Across Subjects
+
+Short-window temporal representation:
+
+| Subject | Expected null rank | Simulated effective rank | Empirical effective rank |
+|---|---:|---:|---:|
+| YFM | 0 | 6.944 | 7.133 |
+| YFS | 0 | 7.815 | 7.737 |
+| YFT | 0 | 7.736 | 7.608 |
+| YGE | 0 | 7.784 | 7.701 |
+
+```mermaid
+xychart-beta
+    title "Effective rank — constant Poisson versus empirical"
+    x-axis ["YFM","YFS","YFT","YGE"]
+    y-axis "Effective rank" 0 --> 8
+    bar [6.944,7.815,7.736,7.784]
+    bar [7.133,7.737,7.608,7.701]
+```
+
+Series order:
+
+1. Constant Poisson simulation.
+2. Empirical representation.
+
+### 14.4 Constant Model Transition Angles
+
+| Subject | Constant Poisson angle | Empirical angle |
+|---|---:|---:|
+| YFM | 119.57 degrees | 118.26 degrees |
+| YFS | 119.96 degrees | 120.73 degrees |
+| YFT | 120.56 degrees | 120.32 degrees |
+| YGE | 119.91 degrees | 120.04 degrees |
+
+```mermaid
+xychart-beta
+    title "Transition angles — constant Poisson versus empirical"
+    x-axis ["YFM","YFS","YFT","YGE"]
+    y-axis "Angle (degrees)" 0 --> 140
+    bar [119.57,119.96,120.56,119.91]
+    bar [118.26,120.73,120.32,120.04]
+    line [120,120,120,120]
+```
+
+Series order:
+
+1. Constant Poisson simulation.
+2. Empirical representation.
+3. Ideal regular simplex transition angle.
+
+### 14.5 Recovery of Geometric Metrics
+
+Constant model, short-window temporal analysis:
+
+| Subject | Effective rank recovered | Transition angle recovered | Distance CV recovered | Normalized distance recovered |
+|---|---|---|---|---|
+| YFM | Yes | Yes | Yes | No |
+| YFS | Yes | Yes | Yes | No |
+| YFT | Yes | Yes | Yes | No |
+| YGE | Yes | Yes | Yes | No |
+
+Here, recovered means that the empirical metric lies within the corresponding simulation interval.
+
+### 14.6 Main Geometry Recovery Conclusions
+
+- A constant underlying representation produces high-dimensional empirical centroids after Poisson sampling.
+- Log-linear and nonlinear tuning models produce similar simulated geometry.
+- High effective rank is not unique to a high-dimensional underlying representation.
+- Transition angles close to 120 degrees are not unique to numerical simplex coding.
+- Approximately equal pairwise distances can emerge from sampling variability.
+- The tested shape metrics do not reliably distinguish the underlying encoding families at the current sample sizes and fitted signal strengths.
+
+---
+
+## 15. Mathematical Explanation of Noise-induced Simplex Geometry
+
+This section provides a mathematical interpretation of the simulation results.
+
+### 15.1 Constant Underlying Representation
+
+Suppose that all numbers have the same expected population response:
+
+$$
+\boldsymbol{\lambda}_1
+=
+\boldsymbol{\lambda}_2
+=
+\cdots
+=
+\boldsymbol{\lambda}_9
+=
+\boldsymbol{\lambda}.
+$$
+
+The estimated centroid of numerical class $k$ is
+
+$$
+\widehat{\boldsymbol{\lambda}}_k
+=
+\boldsymbol{\lambda}
++
+\boldsymbol{\epsilon}_k,
+$$
+
+where
+
+$$
+\mathbb{E}[\boldsymbol{\epsilon}_k]=0.
+$$
+
+After centering, the true constant response disappears:
+
+$$
+H\widehat\Lambda
+=
+H(\mathbf{1}\boldsymbol{\lambda}^\top+E).
+$$
+
+Since
+
+$$
+H\mathbf{1}=0,
+$$
+
+we obtain
+
+$$
+H\widehat\Lambda=HE.
+$$
+
+Thus, the centered geometry is entirely generated by sampling errors under the constant model.
+
+### 15.2 Expected Pairwise Squared Distance
+
+For two different numerical classes,
+
+$$
+\widehat{\boldsymbol{\lambda}}_k
+-
+\widehat{\boldsymbol{\lambda}}_l
+=
+\boldsymbol{\epsilon}_k
+-
+\boldsymbol{\epsilon}_l.
+$$
+
+Assuming independent centroid errors,
+
+$$
+\mathbb{E}
+\left[
+\|
+\widehat{\boldsymbol{\lambda}}_k
+-
+\widehat{\boldsymbol{\lambda}}_l
+\|^2
+\right]
+=
+\operatorname{tr}(\Sigma_k)
++
+\operatorname{tr}(\Sigma_l).
+$$
+
+Even when the true numerical centroids are identical, their estimated distances are positive.
+
+### 15.3 Equal-variance Approximation
+
+Suppose the centroid errors are independent and have approximately equal covariance:
+
+$$
+\operatorname{Cov}(\boldsymbol{\epsilon}_k)
+=
+\Sigma.
+$$
+
+Then
+
+$$
+\mathbb{E}
+\left[
+\|
+\boldsymbol{\epsilon}_k
+-
+\boldsymbol{\epsilon}_l
+\|^2
+\right]
+=
+2\operatorname{tr}(\Sigma).
+$$
+
+All numerical class pairs have the same expected squared distance.
+
+In sufficiently high effective dimension, concentration of distances can produce approximately equal observed pairwise distances.
+
+### 15.4 Expected Centered Gram Matrix
+
+Let
+
+$$
+G
+=
+H\widehat\Lambda\widehat\Lambda^\top H.
+$$
+
+Under independent, equal-covariance centroid noise,
+
+$$
+\mathbb{E}[EE^\top]
+=
+\operatorname{tr}(\Sigma)I_K.
+$$
+
+Therefore,
+
+$$
+\mathbb{E}[G]
+=
+\operatorname{tr}(\Sigma)H.
+$$
+
+Since
+
+$$
+H
+=
+I_K-\frac{1}{K}\mathbf{1}\mathbf{1}^\top,
+$$
+
+we obtain
+
+$$
+\mathbb{E}[G_{kk}]
+=
+\operatorname{tr}(\Sigma)
+\left(1-\frac{1}{K}\right),
+$$
+
+and
+
+$$
+\mathbb{E}[G_{kl}]
+=
+-\frac{\operatorname{tr}(\Sigma)}{K},
+\qquad
+k\neq l.
+$$
+
+This is proportional to the centered Gram matrix of a regular simplex.
+
+The eigenvalues of the expected Gram matrix are
+
+$$
+\operatorname{spec}(\mathbb{E}[G])
+=
+\{
+\underbrace{
+c,c,\ldots,c
+}_{K-1},
+0
+\},
+$$
+
+where
+
+$$
+c=\operatorname{tr}(\Sigma).
+$$
+
+Consequently, for this idealized expected Gram matrix,
+
+$$
+r_{\mathrm{affine}}=K-1,
+$$
+
+$$
+r_{\mathrm{eff}}=K-1.
+$$
+
+For nine numerical classes,
+
+$$
+r_{\mathrm{eff}}=8.
+$$
+
+This does not imply that every finite-dimensional noise realization has effective rank exactly eight. It describes the idealized expected geometry under equal-covariance assumptions.
+
+### 15.5 Origin of the 120-degree Transition Angle
+
+Define
+
+$$
+\mathbf{v}_k
+=
+\boldsymbol{\epsilon}_{k+1}
+-
+\boldsymbol{\epsilon}_k,
+$$
+
+and
+
+$$
+\mathbf{v}_{k+1}
+=
+\boldsymbol{\epsilon}_{k+2}
+-
+\boldsymbol{\epsilon}_{k+1}.
+$$
+
+Their inner product is
+
+$$
+\begin{aligned}
+\mathbf{v}_k^\top\mathbf{v}_{k+1}
+={}&
+\boldsymbol{\epsilon}_{k+1}^\top
+\boldsymbol{\epsilon}_{k+2}\\
+&-
+\|\boldsymbol{\epsilon}_{k+1}\|^2\\
+&-
+\boldsymbol{\epsilon}_k^\top
+\boldsymbol{\epsilon}_{k+2}\\
+&+
+\boldsymbol{\epsilon}_k^\top
+\boldsymbol{\epsilon}_{k+1}.
+\end{aligned}
+$$
+
+Under independence and zero-mean centroid errors,
+
+$$
+\mathbb{E}
+[
+\mathbf{v}_k^\top\mathbf{v}_{k+1}
+]
+=
+-\operatorname{tr}(\Sigma_{k+1}).
+$$
+
+Also,
+
+$$
+\mathbb{E}
+[
+\|\mathbf{v}_k\|^2
+]
+=
+\operatorname{tr}(\Sigma_k)
++
+\operatorname{tr}(\Sigma_{k+1}).
+$$
+
+For approximately equal covariance,
+
+$$
+\operatorname{Cov}(\boldsymbol{\epsilon}_k)
+\approx\Sigma,
+$$
+
+we obtain the high-dimensional concentration approximation
+
+$$
+\cos\theta
+\approx
+\frac{
+-\operatorname{tr}(\Sigma)
+}{
+\sqrt{2\operatorname{tr}(\Sigma)}
+\sqrt{2\operatorname{tr}(\Sigma)}
+}.
+$$
+
+Therefore,
+
+$$
+\cos\theta\approx-\frac{1}{2},
+$$
+
+and
+
+$$
+\boxed{
+\theta\approx120^\circ
+}.
+$$
+
+### 15.6 Unequal Presentation Counts
+
+Under the constant Poisson model,
+
+$$
+\Sigma_k
+=
+\operatorname{diag}
+\left(
+\frac{\lambda_1}{N_k\Delta t},
+\ldots,
+\frac{\lambda_D}{N_k\Delta t}
+\right).
+$$
+
+Define
+
+$$
+c_k=\operatorname{tr}(\Sigma_k).
+$$
+
+Then
+
+$$
+\mathbb{E}[d_{kl}^2]
+=
+c_k+c_l.
+$$
+
+The corresponding approximate transition-angle cosine is
+
+$$
+\cos\theta_k
+\approx
+-
+\frac{
+c_{k+1}
+}{
+\sqrt{
+(c_k+c_{k+1})
+(c_{k+1}+c_{k+2})
+}
+}.
+$$
+
+Unequal numerical class counts can therefore produce deviations from the ideal regular simplex geometry.
+
+### 15.7 Mathematical Conclusion
+
+Under an idealized independent, high-dimensional, equal-variance sampling-noise model, the estimated class centroids can exhibit approximately:
+
+| Geometric property | Noise-induced result |
+|---|---|
+| Affine rank | $K-1$ under generic full-rank noise |
+| Effective rank | Approaches $K-1$ under concentration |
+| Pairwise distances | Approximately equal |
+| Distance CV | Small |
+| Transition angles | Approximately 120 degrees |
+| Centered Gram matrix | Proportional to simplex Gram matrix in expectation |
+
+These properties can emerge even when the underlying population response is independent of numerical stimulus.
+
+---
+
+## 16. Signal–Noise Decomposition
+
+### 16.1 Estimated Firing-rate Centroids
+
+For numerical class $k$,
+
+$$
+\widehat{\boldsymbol{\lambda}}_k
+=
+\boldsymbol{\lambda}_k
++
+\boldsymbol{\epsilon}_k.
+$$
+
+The estimated squared distance is
+
+$$
+\|
+\widehat{\boldsymbol{\lambda}}_k
+-
+\widehat{\boldsymbol{\lambda}}_l
+\|^2.
+$$
+
+Substituting the decomposition,
+
+$$
+\begin{aligned}
+\|
+\widehat{\boldsymbol{\lambda}}_k
+-
+\widehat{\boldsymbol{\lambda}}_l
+\|^2
+={}&
+\|
+\boldsymbol{\lambda}_k-
+\boldsymbol{\lambda}_l
+\|^2\\
+&+
+2(\boldsymbol{\lambda}_k-\boldsymbol{\lambda}_l)^\top
+(\boldsymbol{\epsilon}_k-\boldsymbol{\epsilon}_l)\\
+&+
+\|
+\boldsymbol{\epsilon}_k-
+\boldsymbol{\epsilon}_l
+\|^2.
+\end{aligned}
+$$
+
+Taking expectations under independent, zero-mean centroid errors,
+
+$$
+\begin{aligned}
+\mathbb{E}
+[
+\|
+\widehat{\boldsymbol{\lambda}}_k
+-
+\widehat{\boldsymbol{\lambda}}_l
+\|^2
+]
+={}&
+\|
+\boldsymbol{\lambda}_k
+-
+\boldsymbol{\lambda}_l
+\|^2\\
+&+
+\operatorname{tr}(\Sigma_k+\Sigma_l).
+\end{aligned}
+$$
+
+### 16.2 Signal Component
+
+$$
+S_{kl}
+=
+\|
+\boldsymbol{\lambda}_k
+-
+\boldsymbol{\lambda}_l
+\|^2.
+$$
+
+The average signal squared distance is
+
+$$
+S
+=
+\frac{1}{36}
+\sum_{k<l}S_{kl}.
+$$
+
+### 16.3 Sampling Noise Component
+
+Under independent Poisson sampling,
+
+$$
+\operatorname{Var}
+(
+\widehat{\lambda}_{kj}
+)
+=
+\frac{\lambda_{kj}}
+{N_k\Delta t}.
+$$
+
+Therefore,
+
+$$
+V_{kl}
+=
+\sum_{j=1}^{D}
+\left[
+\frac{\lambda_{kj}}{N_k\Delta t}
++
+\frac{\lambda_{lj}}{N_l\Delta t}
+\right].
+$$
+
+The average noise squared distance is
+
+$$
+V
+=
+\frac{1}{36}
+\sum_{k<l}V_{kl}.
+$$
+
+### 16.4 Total Expected Squared Distance
+
+$$
+T=S+V.
+$$
+
+The numerical signal fraction is
+
+$$
+\boxed{
+\mathrm{SignalFraction}
+=
+100\frac{S}{S+V}
+}.
+$$
+
+The noise fraction is
+
+$$
+\mathrm{NoiseFraction}
+=
+100\frac{V}{S+V}.
+$$
+
+The signal-to-noise ratio is
+
+$$
+\mathrm{SNR}
+=
+\frac{S}{V}.
+$$
+
+| Quantity | Meaning |
+|---|---|
+| $S$ | Expected separation from fitted numerical tuning |
+| $V$ | Expected separation from Poisson sampling variability |
+| $T$ | Total expected squared centroid distance |
+| $S/(S+V)$ | Fraction attributed to fitted numerical tuning |
+| $V/(S+V)$ | Fraction attributed to sampling noise |
+
+---
+
+## 17. Signal–Noise Results
+
+All values below are percentages.
+
+### 17.1 Original-window Total Count
+
+| Model | YFM | YFS | YFT | YGE |
+|---|---:|---:|---:|---:|
+| Constant | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| Log-linear | 0.5058 | 1.1606 | 1.4877 | 0.0000 |
+| Log-quadratic | 0.5406 | 1.1995 | 7.1261 | 0.0000 |
+| Gaussian | 0.5293 | 1.1782 | 6.8480 | 0.0000 |
+| Categorical | 0.0000 | 0.0000 | 0.1327 | 0.0000 |
+
+### 17.2 Short-window Total Count
+
+| Model | YFM | YFS | YFT | YGE |
+|---|---:|---:|---:|---:|
+| Constant | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| Log-linear | 1.3341 | 0.0000 | 0.6798 | 0.0000 |
+| Log-quadratic | 1.4029 | 0.0000 | 3.6776 | 0.0000 |
+| Gaussian | 1.3455 | 0.0000 | 3.6523 | 0.0000 |
+| Categorical | 0.0000 | 0.0000 | 0.2892 | 0.0000 |
+
+### 17.3 Original-window Temporal Count
+
+| Model | YFM | YFS | YFT | YGE |
+|---|---:|---:|---:|---:|
+| Constant | 0.000000 | 0.000000 | 0.000000 | 0.000000 |
+| Log-linear | 0.000000 | 0.687227 | 0.013363 | 0.000000 |
+| Log-quadratic | 0.000076 | 0.115909 | 0.014994 | 0.000000 |
+| Gaussian | 0.000792 | 0.708235 | 0.131821 | 0.000000 |
+| Categorical | 0.004302 | 0.053796 | 0.000000 | 0.000000 |
+
+### 17.4 Short-window Temporal Count
+
+| Model | YFM | YFS | YFT | YGE |
+|---|---:|---:|---:|---:|
+| Constant | 0.000000 | 0.000000 | 0.000000 | 0.000000 |
+| Log-linear | 0.440462 | 0.006895 | 0.151103 | 0.073791 |
+| Log-quadratic | 0.502616 | 0.000000 | 0.168802 | 0.083909 |
+| Gaussian | 0.474602 | 0.007123 | 0.164381 | 0.009565 |
+| Categorical | 0.046377 | 0.000000 | 0.008404 | 0.000000 |
+
+### 17.5 Maximum Estimated Signal Fraction
+
+The largest estimated signal fraction across the tested models is summarized below.
+
+| Subject | Original total | Short total | Original temporal | Short temporal |
+|---|---:|---:|---:|---:|
+| YFM | 0.5406% | 1.4029% | 0.0043% | 0.5026% |
+| YFS | 1.1995% | 0.0000% | 0.7082% | 0.0071% |
+| YFT | 7.1261% | 3.6776% | 0.1318% | 0.1688% |
+| YGE | 0.0000% | 0.0000% | 0.0000% | 0.0839% |
+
+```mermaid
+xychart-beta
+    title "Maximum signal fraction — total spike counts"
+    x-axis ["YFM","YFS","YFT","YGE"]
+    y-axis "Signal fraction (%)" 0 --> 8
+    bar [0.5406,1.1995,7.1261,0]
+    bar [1.4029,0,3.6776,0]
+```
+
+Series order:
+
+1. Original window.
+2. Short window.
+
+```mermaid
+xychart-beta
+    title "Maximum signal fraction — temporal counts"
+    x-axis ["YFM","YFS","YFT","YGE"]
+    y-axis "Signal fraction (%)" 0 --> 0.8
+    bar [0.004302,0.708235,0.131821,0]
+    bar [0.502616,0.007123,0.168802,0.083909]
+```
+
+Series order:
+
+1. Original window.
+2. Short window.
+
+### 17.6 Signal and Noise in Short-window Temporal Geometry
+
+| Subject | Maximum signal fraction | Corresponding noise fraction |
+|---|---:|---:|
+| YFM | 0.502616% | 99.497384% |
+| YFS | 0.007123% | 99.992877% |
+| YFT | 0.168802% | 99.831198% |
+| YGE | 0.083909% | 99.916091% |
+
+```mermaid
+pie showData
+    title YFM — fitted squared-distance decomposition
+    "Numerical signal" : 0.502616
+    "Poisson sampling noise" : 99.497384
+```
+
+```mermaid
+pie showData
+    title YFT — original total count best model
+    "Numerical signal" : 7.126059
+    "Poisson sampling noise" : 92.873941
+```
+
+### 17.7 Signal–Noise Conclusions
+
+- The fitted numerical signal is small relative to the expected sampling variability.
+- Temporal representations are especially dominated by the model-based sampling-noise component.
+- YFT total spike counts produce the largest estimated numerical signal fraction.
+- Log-quadratic and Gaussian tuning produce relatively similar signal fractions.
+- The constant solutions have zero fitted numerical signal by construction.
+- The fitted signal fraction should not be interpreted as the percentage of all numerical information in the brain.
+- Strong regularization and model misspecification may underestimate genuine numerical signal.
+
+The decomposition concerns expected squared distances between estimated neural population centroids under the fitted Poisson model.
+
+---
+
+## 18. Geometry Not Recovered by the Constant Poisson Model
+
+### 18.1 Normalized Centroid Distance
+
+Although the constant Poisson model reproduces several geometric shape metrics, it systematically underestimates the normalized centroid distance in the short-window temporal analysis.
+
+| Subject | Constant Poisson | Empirical | Empirical excess |
+|---|---:|---:|---:|
+| YFM | 2.13824 | 2.21652 | 3.66% |
+| YFS | 0.95697 | 1.15580 | 20.78% |
+| YFT | 0.89121 | 0.94369 | 5.89% |
+| YGE | 1.23152 | 1.41401 | 14.82% |
+
+The empirical excess is
+
+$$
+\mathrm{Excess}
+=
+100
+\frac{
+d_{\mathrm{observed}}
+-
+d_{\mathrm{simulated}}
+}{
+d_{\mathrm{simulated}}
+}.
+$$
+
+```mermaid
+xychart-beta
+    title "Normalized centroid distance"
+    x-axis ["YFM","YFS","YFT","YGE"]
+    y-axis "Normalized distance" 0 --> 2.5
+    bar [2.13824,0.95697,0.89121,1.23152]
+    bar [2.21652,1.15580,0.94369,1.41401]
+```
+
+Series order:
+
+1. Constant Poisson simulation.
+2. Empirical geometry.
+
+```mermaid
+xychart-beta
+    title "Empirical excess over constant Poisson distance"
+    x-axis ["YFM","YFS","YFT","YGE"]
+    y-axis "Excess (%)" 0 --> 25
+    bar [3.66,20.78,5.89,14.82]
+```
+
+### 18.2 Recovery Status
+
+| Subject | Constant model distance recovery |
+|---|---|
+| YFM | Outside simulation interval |
+| YFS | Outside simulation interval |
+| YFT | Outside simulation interval |
+| YGE | Outside simulation interval |
+
+For YFM, the log-quadratic model recovers the empirical normalized distance within its simulation interval.
+
+This recovery does not consistently generalize to the other subjects.
+
+### 18.3 Possible Explanations
+
+| Mechanism | Current status |
+|---|---|
+| Genuine numerical tuning | Possible |
+| Poisson overdispersion | Not evaluated |
+| Noise correlations | Not evaluated |
+| Temporal dependencies | Not evaluated |
+| Trial-dependent firing-rate fluctuations | Not evaluated |
+| Additional task variables | Not evaluated |
+| Encoding model misspecification | Possible |
+
+The current experiment does not distinguish these explanations.
+
+### 18.4 Interpretation
+
+The constant Poisson model reproduces the approximate shape of the empirical geometry but not its complete scale.
+
+Therefore, the conclusion is not that Poisson noise explains everything.
+
+Rather, some empirical geometric properties are compatible with independent Poisson sampling noise, while the normalized centroid distance indicates additional unexplained separation or variability.
+
+---
+
+## 19. Summary of Research Findings
+
+| Experiment | Main finding | Research usefulness |
+|---|---|---|
+| Initial Poisson encoding | Weak predictive performance | Baseline |
+| Extended regularization | Strong shrinkage frequently selected | Useful negative result |
+| Temporal encoding | Limited predictive improvement | Moderate |
+| Vectorized fitting | Numerical agreement with feature-wise fitting | Methodological |
+| Poisson decoding | Some subject-specific improvement | Supplementary |
+| Tuning model comparison | No consistently preferred model | Inconclusive |
+| Expected log-rate geometry | Explicit low-dimensional structure | High |
+| Expected firing-rate geometry | Predominantly low-dimensional structured models | High |
+| Poisson geometry recovery | Different underlying models produce similar observed geometry | Very high |
+| Signal–noise decomposition | Fitted temporal centroid distances dominated by sampling noise | Very high |
+| Normalized distance discrepancy | Constant Poisson model underestimates empirical separation | Very high |
+
+---
+
+## 20. Conclusions Supported by the Current Analysis
+
+### Conclusion 1 — Weak Encoding Performance
+
+The tested numerical encoding models do not consistently predict held-out neural responses better than the constant model.
+
+### Conclusion 2 — Model Complexity Is Not Sufficient
+
+Increasing the flexibility of the numerical tuning functions does not consistently improve generalization.
+
+Strong regularization is frequently selected.
+
+### Conclusion 3 — Distinct Expected Geometries
+
+The tested encoding models produce fundamentally different expected geometries.
+
+In log-rate space,
+
+$$
+r_{\mathrm{constant}}=0,
+$$
+
+$$
+r_{\mathrm{linear}}\leq1,
+$$
+
+$$
+r_{\mathrm{quadratic}}\leq2,
+$$
+
+$$
+r_{\mathrm{Gaussian}}\leq2,
+$$
+
+and
+
+$$
+r_{\mathrm{categorical}}\leq8.
+$$
+
+### Conclusion 4 — Noise-induced Dimensionality
+
+Independent Poisson sampling can transform a constant or low-dimensional underlying representation into an estimated high-dimensional population geometry.
+
+### Conclusion 5 — Geometric Non-identifiability
+
+At the tested sample sizes and fitted signal strengths, effective rank, distance CV and mean transition angle do not reliably distinguish the fitted numerical encoding mechanisms.
+
+### Conclusion 6 — Noise-induced Transition Angles
+
+Transition angles close to 120 degrees can arise from independent centroid sampling variability without number-dependent firing rates.
+
+### Conclusion 7 — Small Fitted Signal Fractions
+
+Under the fitted Poisson models, temporal centroid squared distances are predominantly explained by the expected sampling-noise component.
+
+### Conclusion 8 — Unexplained Empirical Separation
+
+The independent constant Poisson model systematically underestimates normalized centroid distances in the short-window temporal analysis.
+
+Additional neural variability or genuine numerical structure may be required to explain these distances.
+
+---
+
+## 21. Conclusions Not Supported by the Current Analysis
+
+| Statement | Status | Reason |
+|---|---|---|
+| The brain does not encode numbers | Not established | Poor encoding performance does not imply absence of information |
+| The brain does not use simplex representations | Not established | A genuine simplex may coexist with sampling noise |
+| Poisson noise explains the complete empirical representation | Not supported | Normalized distances remain unexplained |
+| Numerical representation is strictly one-dimensional | Not established | Fitted low-dimensional models are not proof of the true geometry |
+| Log-quadratic tuning is the true mechanism | Not established | No consistent predictive superiority |
+| Gaussian tuning is the true mechanism | Not established | No consistent predictive superiority |
+| Temporal decoding is significantly above chance | Not established | Formal significance testing is needed |
+| High effective rank proves a simplex | Not supported | High-rank geometry can arise from noise |
+| A 120-degree transition angle proves numerical organization | Not supported | Independent centroid noise can generate similar angles |
+| More than 99% of all numerical neural activity is noise | Not supported | Signal fractions refer only to fitted centroid squared distances |
+
+---
+
+## 22. Assumptions, Exclusions and Limitations
+
+### 22.1 Modeling Assumptions
+
+| Assumption | Mathematical formulation |
+|---|---|
+| Poisson count distribution | $X\sim\operatorname{Poisson}(\mu)$ |
+| Mean-variance equality | $\operatorname{Var}(X)=\mathbb{E}[X]$ |
+| Conditional feature independence | $P(\mathbf{x}\mid n)=\prod_jP(x_j\mid n)$ |
+| Numerical stimulus is the tuning covariate | $\lambda_j=\lambda_j(n)$ |
+| Fixed observation duration | $\mu_j=\lambda_j\Delta t$ |
+| Stable expected response within class | Shared fitted mean for each number |
+
+### 22.2 Mechanisms Not Included
+
+| Mechanism | Included? |
+|---|---|
+| Independent Poisson sampling | Yes |
+| Number-dependent mean firing rates | Yes |
+| Smooth nonlinear numerical tuning | Yes |
+| Categorical numerical tuning | Yes |
+| Temporal mean firing-rate profiles | Yes |
+| Noise correlations between neurons | No |
+| Noise correlations between temporal bins | No |
+| Negative binomial overdispersion | No |
+| Shared latent population fluctuations | No |
+| Trial history dependence | No |
+| Detailed task-context effects | No |
+| Recurrent neural dynamics | No |
+| Explicit mechanistic neural circuit model | No |
+
+### 22.3 Analysis Limitations
+
+- Only four subjects are included in this notebook.
+- The observed and simulated geometries depend on finite presentation counts.
+- Different numerical classes may have unequal presentation counts.
+- The expected firing-rate matrices are fitted estimates rather than known true rates.
+- Strong regularization may remove genuine weak tuning.
+- The signal fractions depend on the fitted model assumptions.
+- Full-data fitted geometry may be optimistic or biased.
+- Independent Poisson simulations do not preserve empirical population covariance.
+- Matching simulation intervals does not establish statistical equivalence.
+- Formal decoding significance and multiple-comparison corrections remain incomplete.
+- A systematic signal-strength recovery experiment has not yet been performed.
+
+---
+
+## 23. Results to Retain and Results to Deprioritize
+
+### 23.1 Retain as Central Results
+
+| Result | Reason |
+|---|---|
+| Expected rate-space geometry | Connects tuning functions to neural representation |
+| Expected log-rate geometry | Gives explicit mathematical rank bounds |
+| Constant Poisson geometry recovery | Demonstrates noise-induced simplex-like geometry |
+| Comparison of nonlinear and constant simulations | Tests geometric distinguishability |
+| Signal–noise decomposition | Quantifies model-based distance contributions |
+| Normalized distance discrepancy | Identifies a limitation of the constant Poisson model |
+| Mathematical noise geometry derivation | Explains high rank and 120-degree angles |
+
+### 23.2 Retain as Supplementary Results
+
+| Result | Reason |
+|---|---|
+| Initial encoding performance | Establishes baseline |
+| Regularization selection | Demonstrates shrinkage and generalization difficulties |
+| Temporal decoding | Provides complementary evidence |
+| Vectorized fitting | Supports computational reproducibility |
+
+### 23.3 Deprioritize for Now
+
+| Direction | Reason |
+|---|---|
+| Adding many similar tuning functions | Current limitation is weak signal and uncertain geometry recovery |
+| Maximizing decoding accuracy alone | Does not directly address representation |
+| Selecting a model using training likelihood | Risks overfitting |
+| Repeating only effective rank and transition angle tests | Existing results show limited discriminatory power |
+| Claiming a preferred tuning family | Insufficient predictive evidence |
+
+No completed experiments need to be discarded. Weak results can be retained as negative results or methodological comparisons.
+
+---
+
+## 24. Proposed Future Analysis
+
+The following experiments are proposed and have not been completed in this notebook.
+
+### 24.1 Cross-validated Squared Euclidean Distances
+
+Split presentations into independent subsets $A$ and $B$.
+
+Define
+
+$$
+\boldsymbol{\delta}_{kl}^{A}
+=
+\widehat{\boldsymbol{\lambda}}_k^A
+-
+\widehat{\boldsymbol{\lambda}}_l^A,
+$$
+
+and
+
+$$
+\boldsymbol{\delta}_{kl}^{B}
+=
+\widehat{\boldsymbol{\lambda}}_k^B
+-
+\widehat{\boldsymbol{\lambda}}_l^B.
+$$
+
+The cross-validated distance is
+
+$$
+d_{kl}^{\mathrm{CV}}
+=
+(\boldsymbol{\delta}_{kl}^{A})^\top
+\boldsymbol{\delta}_{kl}^{B}.
+$$
+
+Under independent, zero-mean split errors,
+
+$$
+\mathbb{E}
+[
+d_{kl}^{\mathrm{CV}}
+]
+=
+\|
+\boldsymbol{\lambda}_k
+-
+\boldsymbol{\lambda}_l
+\|^2.
+$$
+
+Unlike ordinary squared Euclidean distance, the cross-validated estimate removes the positive sampling-noise bias in expectation.
+
+Negative finite-sample estimates should be retained rather than truncated to zero.
+
+### 24.2 Crossnobis Distance
+
+With a suitable independently estimated or regularized noise covariance matrix $\Sigma$,
+
+$$
+d_{kl}^{\mathrm{crossnobis}}
+=
+(\boldsymbol{\delta}_{kl}^{A})^\top
+\Sigma^{-1}
+\boldsymbol{\delta}_{kl}^{B}.
+$$
+
+**Purpose:** Estimate noise-normalized representational separation using independent data partitions.
+
+### 24.3 Negative Binomial Encoding and Simulation
+
+Replace the Poisson model with
+
+$$
+X_{ij}
+\sim
+\operatorname{NB}(\mu_{ij},\phi_j),
+$$
+
+where the variance is parameterized as
+
+$$
+\operatorname{Var}(X_{ij})
+=
+\mu_{ij}+\phi_j\mu_{ij}^2.
+$$
+
+| Model | Conditional variance |
+|---|---|
+| Poisson | $\mu$ |
+| Negative binomial | $\mu+\phi\mu^2$ |
+
+**Purpose:** Test whether neural overdispersion explains the excess normalized centroid distances.
+
+### 24.4 Correlated Poisson Simulation
+
+Introduce a shared latent fluctuation $h_i$:
+
+$$
+\log\lambda_{ij}
+=
+f_j(n_i)+w_jh_i.
+$$
+
+Conditional on the latent variable,
+
+$$
+X_{ij}
+\mid n_i,h_i
+\sim
+\operatorname{Poisson}
+(
+\lambda_{ij}\Delta t
+).
+$$
+
+**Purpose:** Determine whether shared population variability changes the estimated geometry.
+
+### 24.5 Signal-strength Recovery
+
+Introduce a signal-strength parameter $s$:
+
+$$
+\lambda_j(n;s)
+=
+\exp(a_j+s f_j(n)).
+$$
+
+| Signal strength | Interpretation |
+|---|---|
+| $s=0$ | Constant representation |
+| $0<s<1$ | Weaker tuning |
+| $s=1$ | Fitted tuning |
+| $s>1$ | Stronger tuning |
+
+Proposed simulation grid:
+
+$$
+s\in\{0,0.25,0.5,1,2,5,10\}.
+$$
+
+Measure
+
+$$
+r_{\mathrm{eff}}(s),
+$$
+
+$$
+d_{\mathrm{norm}}(s),
+$$
+
+$$
+\mathrm{CV}_d(s),
+$$
+
+and
+
+$$
+\overline\theta(s).
+$$
+
+**Purpose:** Determine the signal strength required to distinguish constant, linear, nonlinear and categorical representations.
+
+### 24.6 Presentation-count Scaling
+
+Under independent Poisson sampling,
+
+$$
+\operatorname{Var}
+(
+\widehat{\lambda}_{kj}
+)
+=
+\frac{
+\lambda_{kj}
+}{
+N_k\Delta t
+}.
+$$
+
+Therefore,
+
+$$
+\operatorname{Var}
+(
+\widehat{\lambda}_{kj}
+)
+\propto
+\frac{1}{N_k}.
+$$
+
+If presentation counts are multiplied by $q$ while fitted means remain fixed,
+
+$$
+V(q)=\frac{V(1)}{q}.
+$$
+
+The expected signal fraction becomes
+
+$$
+F(q)
+=
+\frac{
+S
+}{
+S+V(1)/q
+}.
+$$
+
+**Purpose:** Determine how many presentations are required for reliable geometry recovery.
+
+### 24.7 Priority of Future Experiments
+
+| Priority | Experiment | Research objective |
+|---:|---|---|
+| 1 | Cross-validated Euclidean distances | Remove positive distance bias |
+| 2 | Negative binomial simulation | Examine overdispersion |
+| 3 | Signal-strength recovery | Establish geometric distinguishability |
+| 4 | Presentation-count scaling | Quantify finite-sample limitations |
+| 5 | Correlated population noise | Examine independent-noise assumptions |
+| 6 | Cross-validated neuron selection | Examine informative neural subpopulations |
+| 7 | Remaining subjects | Establish generalizability |
+| 8 | Crossnobis and model comparison | Compare candidate geometries |
+| 9 | Cross-temporal generalization | Examine dynamic representation stability |
+
+---
+
+## 25. Final Research Summary
+
+The Poisson encoding analysis provides a mathematical connection between individual numerical tuning functions and the geometry of neural population representations.
+
+The main findings are:
+
+1. The fitted numerical encoding models show weak held-out predictive performance.
+
+2. Strong regularization frequently reduces numerical tuning to constant or nearly constant solutions.
+
+3. Different encoding functions generate different expected population geometries.
+
+4. Independent Poisson sampling substantially changes the estimated population geometry.
+
+5. Constant, log-linear, nonlinear and categorical encoding models produce similar simplex-like geometry after sampling.
+
+6. Effective rank, distance CV and transition angles are insufficient on their own to identify the underlying encoding mechanism.
+
+7. Model-based signal–noise decomposition suggests that the temporal centroid squared distances are dominated by sampling variability.
+
+8. The empirical normalized centroid distances remain larger than those generated by the constant independent Poisson model.
+
+### Central Research Finding
+
+$$
+\boxed{
+\text{Simplex-like observed geometry}
+\not\Rightarrow
+\text{Underlying simplex representation}
+}
+$$
+
+### Remaining Research Question
+
+$$
+\boxed{
+\text{How reliably can we recover neural representation geometry}
+}
+$$
+
+$$
+\boxed{
+\text{from finite, noisy population recordings?}
+}
+$$
+
+The current analysis provides evidence that geometric recovery is strongly affected by finite sampling and weak numerical signal. It does not rule out genuine numerical representations or genuine simplex organization.
+
+The next stage should focus on distinguishing numerical signal from sampling variability rather than simply generating additional decoding models.
+
+---
+
+## 26. Research Progress Checklist
+
+- [x] Reconstruct neural spike-count datasets.
+- [x] Construct total-count representations.
+- [x] Construct temporal-count representations.
+- [x] Implement constant Poisson encoding.
+- [x] Implement log-linear encoding.
+- [x] Implement log-quadratic encoding.
+- [x] Implement Gaussian-constrained encoding.
+- [x] Implement categorical encoding.
+- [x] Implement nested cross-validation.
+- [x] Extend regularization range.
+- [x] Implement constant-model selection.
+- [x] Implement Poisson likelihood-based decoding.
+- [x] Implement vectorized temporal fitting.
+- [x] Validate vectorized fitting.
+- [x] Construct expected firing-rate geometry.
+- [x] Construct expected log-rate geometry.
+- [x] Calculate population geometry metrics.
+- [x] Perform Poisson geometry recovery simulations.
+- [x] Compare expected, simulated and empirical geometry.
+- [x] Perform signal–noise decomposition.
+- [x] Identify normalized distance discrepancy.
+- [ ] Perform formal decoding significance tests.
+- [ ] Perform cross-validated Euclidean distance analysis.
+- [ ] Perform crossnobis analysis.
+- [ ] Implement negative binomial simulations.
+- [ ] Implement correlated-noise simulations.
+- [ ] Perform systematic signal-strength recovery.
+- [ ] Perform presentation-count scaling.
+- [ ] Extend analysis to remaining subjects.
+- [ ] Establish uncertainty and statistical power for geometry recovery.
