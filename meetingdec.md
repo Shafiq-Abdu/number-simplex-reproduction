@@ -176,10 +176,4 @@ We are still developing and evaluating the model. We aim to provide a summary wi
 - Which results would be most useful for the revised manuscript and the response to reviewers?
 - Do we have an approximate **timeline for the revision and next submission**?
 
-## 10. Closing statement
 
-Our goal is to strengthen the existing work by providing additional statistical and computational evidence, understanding the influence of noise and estimation methods, and comparing the simplex hypothesis with other plausible numerical representations.
-
-I think the original paper provides an interesting framework, and our additional analyses could help make the interpretation more rigorous and the revised manuscript stronger.
-
-Ultimately, I would like us to agree on the most important analyses to complete next and how our work can contribute meaningfully to the revision.
