@@ -8,7 +8,7 @@ Before I go through what we have been working on, I have a few questions that wo
 - What originally motivated you to use **LDA-based temporal components** rather than other approaches for numerical decoding and feature extraction?
 - Out of all the reviewers' comments, **which concern do you think is the most critical** to address?
 - Among the existing analyses, are there one or two that you believe provide the strongest evidence for a **simplex-like representation**?
-- **Discussion topic:** Relational memory.
+- 
 
 ## 2. How we started — Reproducing the LDA results
 
