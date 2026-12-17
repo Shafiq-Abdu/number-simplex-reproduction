@@ -1,20 +1,20 @@
-# Research Meeting — December 17, 2026
+# hint   , Dec 17
 
-## Main idea: What does the hippocampus represent during arithmetic?
+##  To do 
 
-- Two directions I want to work on in parallel:
-  - Spike-count correlations and population covariance.
-  - Relational memory and relational representations in the hippocampus (HPC).
-- Continue developing the Poisson GLM encoding model in PyTorch alongside these analyses.
-- I am still figuring out the geometry part. I want to explore what the population represents before assuming a particular geometry.
-- I started some population-level analysis, but found mistakes in how I extracted trials and constructed population vectors. I need to fix and verify those before interpreting any results.
-- I have also been reading about the biological functions of the hippocampus, particularly how it connects information across different events.
-- These are ideas I want to discuss, not conclusions. I would like your suggestions on how to frame the relational memory question and which experiments to prioritize.
+-
+  - 
+  - Relational memory and relational representations in hpc
+  - spike count correlation 
+
+- Continue developing the Poisson GLM encoding model alongside these analyses.
 
 ## 1. Spike-count correlations and covariance
 
 - So far, we have mainly looked at population means when studying representations and geometry.
+Q1 ) Can you tell me how to use spike count correlation ?
 - Following our discussion during Anna's talk, I started thinking about whether the mean alone is enough.
+
 - Two conditions can have similar mean firing rates but different relationships between neurons.
 
 $$
@@ -25,16 +25,7 @@ $$
 - For example, two neurons could increase their activity together in one condition but fluctuate in opposite directions in another.
 - The mean population vectors might look similar even if these patterns are different.
 
-**How can we test this?**
 
-- Calculate spike-count correlations between simultaneously recorded neurons across repeated trials.
-- Separate correlations due to shared numerical tuning from correlations in trial-to-trial fluctuations within the same condition.
-- Compare correlation and covariance patterns across operands, operators and computation periods.
-- Later, compare decoding performance with the original trials and with trials shuffled independently across neurons within each condition. This preserves individual tuning while disrupting shared trial-to-trial fluctuations.
-- Check whether correlations help, hurt or have little effect on decoding performance.
-- I am still figuring out how to estimate covariance reliably, especially if we have many neurons and few trials.
-
-**Discussion:** Can we use covariance or other population statistics, rather than only the mean, to study geometry? How should we connect spike-count correlations with decoding accuracy?
 
 ## 2. Relational memory — how we started
 
@@ -52,7 +43,7 @@ flowchart LR
     C -.-> W
 ```
 
-*Conceptual task timeline; exact extraction windows still need to be checked.*
+
 
 ### 2.1 Operand-level relational analysis
 
